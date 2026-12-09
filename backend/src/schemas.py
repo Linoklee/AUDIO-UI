@@ -1,9 +1,9 @@
-#定义api输入输出结构，评分请求需要哪些字段，返回什么数据
+# 定义api输入输出结构，评分请求需要哪些字段，返回什么数据
 
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, StrictInt, model_validator
 
 
 class APIModel(BaseModel):
@@ -17,10 +17,16 @@ class Point(APIModel):
     origin: Literal["measured", "missing", "imputed"]
 
 
+class ParticipantPoint(APIModel):
+    # 盲评只返回坐标，不告诉参与者哪些点是插补结果。
+    frequency_hz: float
+    value_db: float | None
+
+
 class CurveImport(APIModel):
-    external_id: str
-    sample_key: str
-    method: str
+    external_id: str = Field(min_length=1, max_length=100)
+    sample_key: str = Field(min_length=1, max_length=100)
+    method: str = Field(min_length=1, max_length=100)
     points: list[Point] = Field(min_length=1)
     metrics: dict[str, float] = Field(default_factory=dict)
 
@@ -43,14 +49,20 @@ class JoinStudy(PasswordInput):
 
 
 class MethodDefinition(APIModel):
-    key: str
-    display_name: str
-    description: str = ""
+    key: str = Field(min_length=1, max_length=100)
+    display_name: str = Field(min_length=1, max_length=200)
+    description: str = Field(default="", max_length=2000)
 
 
 class MethodPackage(APIModel):
     method: MethodDefinition
     curves: list[CurveImport] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def curves_match_method(self):
+        if any(curve.method != self.method.key for curve in self.curves):
+            raise ValueError("Curve method must match the package method key")
+        return self
 
 
 class ScaleOption(APIModel):
@@ -59,10 +71,19 @@ class ScaleOption(APIModel):
 
 
 class StudyConfig(APIModel):
-    title: str = Field(min_length=1)
+    title: str = Field(min_length=1, max_length=200)
     curve_count: int = Field(gt=0)
-    methods: list[str] = Field(min_length=1)
+    methods: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(min_length=1)
     rating_scale: list[ScaleOption] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def unique_scores_and_methods(self):
+        scores = [option.score for option in self.rating_scale]
+        if len(scores) != len(set(scores)):
+            raise ValueError("Rating scale scores must be unique")
+        if len(self.methods) != len(set(self.methods)):
+            raise ValueError("Method keys must be unique")
+        return self
 
 
 class StudyCreate(StudyConfig):
@@ -97,14 +118,33 @@ class TaskRead(APIModel):
     task_id: int
     position: int
     total: int
-    points: list[Point]
+    points: list[ParticipantPoint]
     rating_scale: list[ScaleOption]
 
-#规定前端可以提交什么
+
+class ParticipantTaskRead(TaskRead):
+    # 已提交的评分供恢复页面时显示，不能再修改。
+    score: int | None = None
+    comment: str | None = None
+    submitted_at: datetime | None = None
+
+
+# 规定前端可以提交什么
 class SubmissionWrite(APIModel):
     task_id: int
     score: StrictInt
-    comment: str | None = None
+    comment: str | None = Field(default=None, max_length=2000)
+
+
+class SubmissionBatch(APIModel):
+    ratings: list[SubmissionWrite] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def unique_tasks(self):
+        task_ids = [rating.task_id for rating in self.ratings]
+        if len(task_ids) != len(set(task_ids)):
+            raise ValueError("A task may appear only once in a batch")
+        return self
 
 
 class SubmissionRead(APIModel):

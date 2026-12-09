@@ -1,0 +1,17 @@
+# Isolated, disposable PostgreSQL for local tests; no development data volume.
+services:
+  db-test:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: audio_ui_test
+      POSTGRES_USER: audio_ui
+      POSTGRES_PASSWORD: test_only
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U audio_ui -d audio_ui_test"]
+      interval: 2s
+      timeout: 5s
+      retries: 15

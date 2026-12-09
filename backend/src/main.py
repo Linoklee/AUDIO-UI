@@ -1,4 +1,4 @@
-#创建应用，注册前端可以调用的 API，连接各模块；访问哪个url就执行哪个函数
+# 创建应用，注册前端可以调用的 API，连接各模块；访问哪个url就执行哪个函数
 import secrets
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -8,10 +8,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
-from app.auth import Authenticated, CurrentParticipant, Db, Manager, issue_session
-from app.config import Settings
-from app.database import make_engine, make_session_factory
-from app.models import (
+from src.auth import Authenticated, CurrentParticipant, Db, Manager, issue_session
+from src.config import Settings
+from src.database import make_engine, make_session_factory
+from src.models import (
     Curve,
     EvaluationTask,
     ImputationMethod,
@@ -19,13 +19,14 @@ from app.models import (
     Study,
     Submission,
 )
-from app.schemas import (
+from src.schemas import (
     CurvePage,
     CurveRead,
     FeedbackPage,
     JoinStudy,
     MethodDefinition,
     MethodPackage,
+    ParticipantTaskRead,
     PasswordInput,
     ProgressRead,
     SessionRead,
@@ -33,25 +34,29 @@ from app.schemas import (
     StudyCreate,
     StudyRead,
     StudyStatistics,
+    SubmissionBatch,
     SubmissionRead,
     SubmissionWrite,
     TaskRead,
 )
-from app.services import import_method_package
-from app.studies import (
+from src.services import import_method_package
+from src.studies import (
     create_study,
     get_study,
     join_study,
+    participant_tasks,
     progress,
+    recover_session,
     study_statistics,
     submit,
+    submit_batch,
     task_view,
     update_study,
 )
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    """创建应用，注册前端可以调用的 API。"""
+    #创建应用，注册前端可以调用的 API
     settings = settings or Settings()
     engine = make_engine(settings.database_url)
 
@@ -167,6 +172,18 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def change_study(study_id: int, data: StudyConfig, _manager: Manager, db: Db):
         return update_study(db, study_id, data)
 
+    @app.post(
+        "/api/v1/admin/studies/{study_id}/participants/{uid}/session",
+        response_model=SessionRead,
+        tags=["manager access"],
+    )
+    def restore_participant_session(
+        study_id: int, uid: str, _manager: Manager, db: Db, response: Response
+    ):
+        token = recover_session(db, study_id, uid)
+        response.headers["Cache-Control"] = "no-store"
+        return token
+
     @app.get(
         "/api/v1/admin/studies/{study_id}/statistics",
         response_model=StudyStatistics,
@@ -235,6 +252,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     def participant_next(participant: CurrentParticipant, db: Db):
         return task_view(db, participant)
+
+    @app.get(
+        "/api/v1/participant/tasks",
+        response_model=list[ParticipantTaskRead],
+        tags=["participant evaluation"],
+    )
+    def list_participant_tasks(participant: CurrentParticipant, db: Db):
+        return participant_tasks(db, participant)
+
+    @app.post(
+        "/api/v1/participant/ratings/batch",
+        response_model=list[SubmissionRead],
+        status_code=201,
+        tags=["participant evaluation"],
+    )
+    def participant_rating_batch(data: SubmissionBatch, participant: CurrentParticipant, db: Db):
+        return submit_batch(db, participant, data.ratings)
 
     @app.post(
         "/api/v1/participant/ratings",

@@ -1,4 +1,4 @@
-#读取 CSV、导入曲线和方法包
+# 读取 CSV、导入曲线和方法包
 import csv
 import json
 from pathlib import Path
@@ -6,8 +6,8 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Curve, ImputationMethod
-from app.schemas import CurveImport, MethodPackage
+from src.models import Curve, ImputationMethod
+from src.schemas import CurveImport, MethodPackage
 
 
 def import_curves(db: Session, path: Path) -> tuple[int, int]:
@@ -86,9 +86,7 @@ def import_curve_records(db: Session, curves: list[CurveImport]) -> tuple[int, i
 
 
 def import_method_package(db: Session, package: MethodPackage) -> tuple[int, int]:
-    for curve in package.curves:
-        if curve.method != package.method.key:
-            raise ValueError("Curve method must match the package method key")
+
     inserted, skipped = import_curve_records(db, package.curves)
     method = db.get(ImputationMethod, package.method.key)
     method.display_name = package.method.display_name

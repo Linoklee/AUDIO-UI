@@ -1,8 +1,8 @@
 from alembic import context
 
-from app import models  # noqa: F401
-from app.config import Settings
-from app.database import Base, make_engine
+from src import models  # noqa: F401
+from src.config import Settings
+from src.database import Base, make_engine
 
 config = context.config
 url = config.attributes.get("database_url") or Settings().database_url

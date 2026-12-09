@@ -23,9 +23,3 @@ Managers can view rating counts, mean scores, score distributions, and participa
 FastAPI provides the HTTP API, Pydantic defines request and response data, and SQLAlchemy handles database access. PostgreSQL is used for development, testing, and deployment. Alembic migration files record changes to the database structure. Docker Compose runs the backend and database together.
 
 Authentication uses bearer tokens with separate manager and participant roles. Study passwords are stored as salted hashes, and session tokens are stored as hashes. Manager sessions last eight hours and participant sessions last seven days. Progress is stored in the database and can be retrieved while the participant's token remains valid.
-
-## Testing and current scope
-
-Automated tests cover authentication, permissions, study configuration, task assignment, ratings, data imports, statistics, and preservation of data during database migrations. Tests use an isolated PostgreSQL test environment. GitHub Actions is configured to run tests, code checks, and migration checks.
-
-The core backend workflow is implemented and available for frontend integration. Session recovery, study closing and reopening, and changes to submitted ratings are not currently supported. Further work includes completing frontend integration and browser-level testing, aligning input length validation with database limits, and handling concurrent study updates and participant registration more consistently. The curve-selection rules also need to be confirmed against the intended experimental design.

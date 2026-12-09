@@ -1,0 +1,38 @@
+[
+  {
+    "external_id": "demo-001-original",
+    "sample_key": "synthetic-001",
+    "method": "original",
+    "points": [
+      {"frequency_hz": 250, "value_db": 30, "origin": "measured"},
+      {"frequency_hz": 500, "value_db": 35, "origin": "measured"},
+      {"frequency_hz": 1000, "value_db": 45, "origin": "measured"},
+      {"frequency_hz": 2000, "value_db": null, "origin": "missing"},
+      {"frequency_hz": 4000, "value_db": null, "origin": "missing"}
+    ]
+  },
+  {
+    "external_id": "demo-001-method-a",
+    "sample_key": "synthetic-001",
+    "method": "demo_method_a",
+    "points": [
+      {"frequency_hz": 250, "value_db": 30, "origin": "measured"},
+      {"frequency_hz": 500, "value_db": 35, "origin": "measured"},
+      {"frequency_hz": 1000, "value_db": 45, "origin": "measured"},
+      {"frequency_hz": 2000, "value_db": 55, "origin": "imputed"},
+      {"frequency_hz": 4000, "value_db": 65, "origin": "imputed"}
+    ]
+  },
+  {
+    "external_id": "demo-001-method-b",
+    "sample_key": "synthetic-001",
+    "method": "demo_method_b",
+    "points": [
+      {"frequency_hz": 250, "value_db": 30, "origin": "measured"},
+      {"frequency_hz": 500, "value_db": 35, "origin": "measured"},
+      {"frequency_hz": 1000, "value_db": 45, "origin": "measured"},
+      {"frequency_hz": 2000, "value_db": 50, "origin": "imputed"},
+      {"frequency_hz": 4000, "value_db": 55, "origin": "imputed"}
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "title": "Synthetic hearing-curve study",
+  "password": "replace-this-demo-password",
+  "curve_count": 3,
+  "methods": ["original", "demo_method_a", "demo_method_b"],
+  "rating_scale": [
+    {"score": 1, "label": "Sehr unplausibel"},
+    {"score": 2, "label": "Eher unplausibel"},
+    {"score": 3, "label": "Neutral"},
+    {"score": 4, "label": "Eher plausibel"},
+    {"score": 5, "label": "Sehr plausibel"}
+  ]
+}

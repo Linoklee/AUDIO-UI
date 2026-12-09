@@ -1,4 +1,4 @@
-#Create curves and ratings for a single dataset
+# Create curves and ratings for a single dataset
 
 import sqlalchemy as sa
 from alembic import op

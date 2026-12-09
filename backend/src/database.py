@@ -1,4 +1,4 @@
-#创建数据库连接引擎和会话工厂， 让代码能够连接postgresql
+# 创建数据库连接引擎和会话工厂， 让代码能够连接postgresql
 from sqlalchemy import create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 

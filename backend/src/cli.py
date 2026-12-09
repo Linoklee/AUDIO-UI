@@ -1,4 +1,4 @@
-#生成管理员密码、导入数据
+# 生成管理员密码、导入数据
 import argparse
 import secrets
 from pathlib import Path

@@ -1,4 +1,4 @@
-#读取配置文件，获取数据库连接地址、跨域请求地址、管理员密码等信息
+# 读取配置文件，获取数据库连接地址、跨域请求地址、管理员密码等信息
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 

@@ -1,4 +1,4 @@
-#登录认证和权限检查；校验令牌，判断管理员身份，检查过期
+# 登录认证和权限检查；校验令牌，判断管理员身份，检查过期
 import hashlib
 import secrets
 from collections.abc import Generator
@@ -25,7 +25,7 @@ Db = Annotated[Session, Depends(get_db)]
 
 
 def password_hash(password: str, salt: str | None = None) -> str:
-    #研究密码只保存摘要，不保存明文
+    # 研究密码只保存摘要，不保存明文
     salt = salt or secrets.token_hex(16)
     digest = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1)
     return f"scrypt${salt}${digest.hex()}"
@@ -45,7 +45,7 @@ def session_expired(auth: AccessSession) -> bool:
 
 
 def issue_session(db: Session, role: str, participant: Participant | None = None):
-    #发放令牌，后续请求用令牌识别角色和参与者。
+    # 发放令牌，后续请求用令牌识别角色和参与者。
     token = secrets.token_urlsafe(32)
     expires = datetime.now(UTC) + timedelta(hours=8 if role == "manager" else 168)
     db.add(
@@ -80,7 +80,7 @@ Authenticated = Annotated[AccessSession, Depends(authenticated)]
 
 
 def manager_session(auth: Authenticated) -> AccessSession:
-    #管理接口要求管理者身份。
+    # 管理接口要求管理者身份。
     if auth.role != "manager":
         raise HTTPException(403, "Study manager access required")
     return auth

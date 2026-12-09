@@ -1,4 +1,4 @@
-#Remove the optional study open/closed flag; preserve curves, tasks and ratings
+# Remove the optional study open/closed flag; preserve curves, tasks and ratings
 
 import sqlalchemy as sa
 from alembic import op

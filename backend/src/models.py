@@ -1,4 +1,4 @@
-#定义数据库表结构 参与者表，任务表，评分表
+# 定义数据库表结构 参与者表，任务表，评分表
 from datetime import datetime
 
 from sqlalchemy import (

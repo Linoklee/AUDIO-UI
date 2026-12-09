@@ -1,4 +1,5 @@
-#Add password-protected studies, anonymous participants, and immutable submissions.The original curves and legacy ratings remain untouched.
+# Add password-protected studies, anonymous participants, and immutable submissions.
+# The original curves and legacy ratings remain untouched.
 
 
 import sqlalchemy as sa

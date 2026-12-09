@@ -56,7 +56,7 @@ from src.studies import (
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    #创建应用，注册前端可以调用的 API
+    # 创建应用，注册前端可以调用的 API
     settings = settings or Settings()
     engine = make_engine(settings.database_url)
 

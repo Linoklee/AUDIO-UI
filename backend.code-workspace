@@ -1,9 +1,0 @@
-{
-  "folders": [
-    { "name": "AUDIO-UI Backend", "path": "backend" }
-  ],
-  "settings": {
-    "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
-    "python.analysis.extraPaths": ["${workspaceFolder}"]
-  }
-}

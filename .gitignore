@@ -13,3 +13,6 @@ htmlcov/
 backend/data/
 backend/.vscode/
 backend/scripts/verify_docker.py
+/.vscode/
+/backend.code-workspace
+/.github/workflows/backend.yml

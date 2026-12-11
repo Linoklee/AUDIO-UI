@@ -11,3 +11,5 @@ htmlcov/
 *.db-wal
 .uv-cache/
 backend/data/
+backend/.vscode/
+backend/scripts/verify_docker.py

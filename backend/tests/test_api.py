@@ -34,12 +34,10 @@ def test_health_requires_migrations(database_url):
     "path",
     [
         "/api/v1/curves",
-        "/api/v1/curves/1",
         "/api/v1/admin/methods",
         "/api/v1/admin/studies",
         "/api/v1/admin/studies/1/statistics",
         "/api/v1/admin/studies/1/feedback",
-        "/api/v1/participant/next",
         "/api/v1/participant/progress",
         "/api/v1/participant/tasks",
     ],
@@ -82,7 +80,7 @@ def test_no_default_manager_password(database_url):
         )
 
 
-def test_manager_curves_filter_pagination_and_missing_values(admin):
+def test_manager_curves_pagination_and_missing_values(admin):
     first = admin.get("/api/v1/curves", params={"limit": 1}).json()
     assert first["total"] == 3
     assert len(first["items"]) == 1
@@ -94,11 +92,7 @@ def test_manager_curves_filter_pagination_and_missing_values(admin):
     }
     second = admin.get("/api/v1/curves", params={"offset": 1, "limit": 1}).json()
     assert second["items"][0]["id"] != original["id"]
-    filtered = admin.get("/api/v1/curves", params={"method": "demo_method_a"}).json()
-    assert filtered["total"] == 1
-    assert admin.get("/api/v1/curves", params={"sample_key": "synthetic-001"}).json()["total"] == 3
-    assert admin.get(f"/api/v1/curves/{original['id']}").json() == original
-    assert admin.get("/api/v1/curves/999999").status_code == 404
+    assert admin.get("/api/v1/curves/1").status_code == 404
 
 
 @pytest.mark.parametrize("params", [{"limit": 0}, {"limit": 101}, {"offset": -1}])
@@ -116,11 +110,6 @@ def test_participant_cannot_enter_management_or_choose_count(client, study, join
         f"/api/v1/admin/studies/{study['id']}/feedback",
     ]:
         assert client.get(path, headers=headers).status_code == 403
-    assert client.post(
-        "/api/v1/admin/methods/import",
-        headers=headers,
-        json={"method": {"key": "x", "display_name": "X"}, "curves": []},
-    ).status_code in (403, 422)
     joined = client.post(
         f"/api/v1/studies/{study['id']}/join",
         json={"password": "test-study-password", "uid": "another-doctor", "curve_count": 1},
@@ -163,7 +152,7 @@ def test_legacy_update_endpoint_has_been_removed(admin):
 
 def test_cors_preflight(client):
     response = client.options(
-        "/api/v1/participant/ratings",
+        "/api/v1/participant/ratings/batch",
         headers={
             "Origin": "http://localhost:5173",
             "Access-Control-Request-Method": "POST",
@@ -177,12 +166,27 @@ def test_cors_preflight(client):
 def test_openapi_contract(client):
     schema = client.get("/openapi.json").json()
     assert schema["info"]["version"] == "0.3.0"
-    assert "post" in schema["paths"]["/api/v1/participant/ratings"]
+    assert "post" in schema["paths"]["/api/v1/participant/ratings/batch"]
     assert "/api/v1/curves/{curve_id}/ratings/{evaluator_id}" not in schema["paths"]
     assert schema["components"]["securitySchemes"]["HTTPBearer"]["scheme"] == "bearer"
     assert "/api/v1/statistics/methods" not in schema["paths"]
     assert "/api/v1/admin/studies/{study_id}/status" not in schema["paths"]
-    assert "/api/v1/admin/studies/{study_id}/participants/{uid}/session" in schema["paths"]
+    for path in [
+        "/api/v1/admin/studies/{study_id}/participants/{uid}/session",
+        "/api/v1/admin/methods/import",
+        "/api/v1/participant/ratings",
+        "/api/v1/participant/next",
+    ]:
+        assert path not in schema["paths"]
+    assert "/api/v1/curves/{curve_id}" not in schema["paths"]
+    assert "/api/v1/admin/studies/{study_id}" not in schema["paths"]
+    curves = schema["paths"]["/api/v1/curves"]["get"]
+    feedback = schema["paths"]["/api/v1/admin/studies/{study_id}/feedback"]["get"]
+    assert {p["name"] for p in curves["parameters"]} == {"limit", "offset"}
+    assert {p["name"] for p in feedback["parameters"]} == {"study_id", "limit", "offset"}
+    stats = schema["paths"]["/api/v1/admin/studies/{study_id}/statistics"]["get"]
+    assert [param["name"] for param in stats["parameters"]] == ["study_id"]
+    assert "participants" not in schema["components"]["schemas"]["StudyStatistics"]["properties"]
 
 
 def test_removed_endpoints_are_unavailable(admin, study):
@@ -195,3 +199,6 @@ def test_removed_endpoints_are_unavailable(admin, study):
     )
     url = f"/api/v1/admin/studies/{study['id']}/participants/some-uid/session"
     assert admin.post(url).status_code == 404
+    assert admin.post("/api/v1/admin/methods/import").status_code == 404
+    assert admin.post("/api/v1/participant/ratings").status_code == 404
+    assert admin.get("/api/v1/participant/next").status_code == 404

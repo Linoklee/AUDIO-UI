@@ -24,11 +24,11 @@ class Curve(Base):
     sample_key: Mapped[str] = mapped_column(String(100), index=True)
     method: Mapped[str] = mapped_column(String(100), index=True)
     points: Mapped[list[dict]] = mapped_column(JSON)
-    metrics: Mapped[dict[str, float]] = mapped_column(JSON, default=dict)
+    metrics: Mapped[dict[str, float]] = mapped_column(JSON)
 
 
 class Rating(Base):
-    """Archived v0.1 data; retained for database compatibility, without API endpoints."""
+    # Archived v0.1 data; retained for database compatibility, without API endpoints.
 
     __tablename__ = "ratings"
     __table_args__ = (
@@ -49,7 +49,7 @@ class ImputationMethod(Base):
 
     key: Mapped[str] = mapped_column(String(100), primary_key=True)
     display_name: Mapped[str] = mapped_column(String(200))
-    description: Mapped[str] = mapped_column(String(2000), default="")
+    description: Mapped[str] = mapped_column(String(2000))
 
 
 class Study(Base):

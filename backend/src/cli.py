@@ -3,18 +3,15 @@ import argparse
 import secrets
 from pathlib import Path
 
-from sqlalchemy.exc import IntegrityError
-
 from src.config import Settings
 from src.database import make_engine, make_session_factory
-from src.schemas import MethodPackage
-from src.services import import_csv, import_curves, import_method_package
+from src.services import import_csv, import_curves
 
 
 def main():
     parser = argparse.ArgumentParser(description="AUDIO-UI local administration")
     commands = parser.add_subparsers(dest="command", required=True)
-    for command in ("import", "import-csv", "import-method"):
+    for command in ("import", "import-csv"):
         commands.add_parser(command).add_argument("path", type=Path)
     commands.add_parser("init-manager", help="Generate MANAGER_PASSWORD in local .env")
     args = parser.parse_args()
@@ -32,17 +29,11 @@ def main():
         with make_session_factory(engine)() as db:
             if args.command == "import":
                 inserted, skipped = import_curves(db, args.path)
-            elif args.command == "import-csv":
-                inserted, skipped = import_csv(db, args.path)
             else:
-                package = MethodPackage.model_validate_json(args.path.read_text())
-                with db.begin():
-                    inserted, skipped = import_method_package(db, package)
-        print(f"Imported {inserted} curves; skipped {skipped} identical existing curves.")
-    except (OSError, ValueError, IntegrityError) as exc:
-        parser.exit(1, f"Import failed; no changes saved: {exc}\n")
+                inserted, skipped = import_csv(db, args.path)
     finally:
         engine.dispose()
+    print(f"Imported {inserted} curves; skipped {skipped} identical existing curves.")
 
 
 if __name__ == "__main__":

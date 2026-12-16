@@ -54,17 +54,6 @@ class MethodDefinition(APIModel):
     description: str = Field(default="", max_length=2000)
 
 
-class MethodPackage(APIModel):
-    method: MethodDefinition
-    curves: list[CurveImport] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def curves_match_method(self):
-        if any(curve.method != self.method.key for curve in self.curves):
-            raise ValueError("Curve method must match the package method key")
-        return self
-
-
 class ScaleOption(APIModel):
     score: StrictInt
     label: str
@@ -114,15 +103,12 @@ class ProgressRead(APIModel):
     rating_scale: list[ScaleOption]
 
 
-class TaskRead(APIModel):
+class ParticipantTaskRead(APIModel):
     task_id: int
     position: int
     total: int
     points: list[ParticipantPoint]
     rating_scale: list[ScaleOption]
-
-
-class ParticipantTaskRead(TaskRead):
     # 已提交的评分供恢复页面时显示，不能再修改。
     score: int | None = None
     comment: str | None = None
@@ -156,21 +142,8 @@ class SubmissionRead(APIModel):
 class MethodStatistics(APIModel):
     method: str
     curve_count: int
-    sample_count: int
-    rated_curve_count: int
-    evaluator_count: int
     rating_count: int
     mean_score: float | None
-    distribution: dict[int, int]
-
-
-class ParticipantStatistics(APIModel):
-    uid: str
-    assigned_count: int
-    completed_count: int
-    finished: bool
-    mean_score: float | None
-    distribution: dict[int, int]
 
 
 class StudyStatistics(APIModel):
@@ -178,7 +151,6 @@ class StudyStatistics(APIModel):
     rating_scale: list[ScaleOption]
     participant_count: int
     methods: list[MethodStatistics]
-    participants: list[ParticipantStatistics]
 
 
 class FeedbackRead(APIModel):
